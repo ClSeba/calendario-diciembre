@@ -1,7 +1,7 @@
 // Personaliza estos mensajes para convertir el calendario en un regalo único.
 const surprises = [
   "Vale por un abrazo de oso, disponible para canjear cuando quieras.",
-  "Hoy tú eliges la película y yo preparo las palomitas.",
+  "Hoy toca reencontrarnos con los tios.",
   "Un chocolate caliente para compartir esta tarde.",
   "Vale por un paseo para ver las luces de Navidad.",
   "Hoy te toca elegir tu canción favorita y la escuchamos juntos.",
@@ -31,14 +31,14 @@ const surprises = [
 // Agrega aquí audios opcionales; las rutas son relativas a index.html.
 const surpriseAudios = {
   // Ejemplo: 1: "audios/dia-01.mp3",
-  1: "audios/Turista_vocals_mixed.mp3"
+  1: "audios/1 de diciembre .mp3"
 };
 
 // Agrega aquí fotos opcionales; incluye un texto alternativo para cada imagen.
 const surprisePhotos = {
   // Ejemplo: 1: { src: "fotos/dia-01.jpg", alt: "Un recuerdo especial juntos" },
-  1: { src: "fotos/fdsfdsf.jpg", alt: "Foto de nosotros juntos" },
-  2: { src: "fotos/fdsfdsf.jpg", alt: "Foto de nosotros juntos" }
+  1: { src: "fotos/1 diciembre.jpg", alt: "Foto de fotos nuestra" },
+  2: { src: "fotos/2 diciembre.jpg", alt: "Foto con caballeros" }
 };
 
 const calendarYear = 2026;
