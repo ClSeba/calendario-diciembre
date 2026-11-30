@@ -1,0 +1,332 @@
+// Personaliza estos mensajes para convertir el calendario en un regalo único.
+const surprises = [
+  "Vale por un abrazo de oso, disponible para canjear cuando quieras.",
+  "Hoy tú eliges la película y yo preparo las palomitas.",
+  "Un chocolate caliente para compartir esta tarde.",
+  "Vale por un paseo para ver las luces de Navidad.",
+  "Hoy te toca elegir tu canción favorita y la escuchamos juntos.",
+  "Un desayuno especial preparado con mucho cariño.",
+  "Vale por una tarde sin tareas: hoy descansamos.",
+  "Elige un postre y lo preparamos juntos.",
+  "Hoy tienes un cumplido extra: haces que todo sea más bonito.",
+  "Vale por una partida de tu juego favorito.",
+  "Una playlist navideña hecha especialmente para ti.",
+  "Hoy toca una llamada o charla larga, sin mirar el reloj.",
+  "Vale por un masaje de cinco minutos. ¡A disfrutar!",
+  "Una foto juntos para guardar este recuerdo.",
+  "Hoy tú decides qué cenamos.",
+  "Vale por una aventura sorpresa, pequeña pero especial.",
+  "Un rato para hacer juntos algo que te encante.",
+  "Hoy te regalo mi ayuda con eso que tienes pendiente.",
+  "Vale por una merienda rica y una buena conversación.",
+  "Elige un libro, una canción o una película para descubrir juntos.",
+  "Hoy tienes permiso para pedir un deseo navideño.",
+  "Un detalle dulce para alegrarte el día.",
+  "Vale por un abrazo largo y todos los que quieras después.",
+  "¡Feliz Navidad! Tu regalo final te espera con un beso y mucho amor."
+];
+
+// Agrega aquí audios opcionales; las rutas son relativas a index.html.
+const surpriseAudios = {
+  // Ejemplo: 1: "audios/dia-01.mp3",
+  1: "audios/Turista_vocals_mixed.mp3"
+};
+
+// Agrega aquí fotos opcionales; incluye un texto alternativo para cada imagen.
+const surprisePhotos = {
+  // Ejemplo: 1: { src: "fotos/dia-01.jpg", alt: "Un recuerdo especial juntos" },
+  1: { src: "fotos/fdsfdsf.jpg", alt: "Foto de nosotros juntos" },
+  2: { src: "fotos/fdsfdsf.jpg", alt: "Foto de nosotros juntos" }
+};
+
+const calendarYear = 2026;
+const decemberMonthIndex = 11;
+const weekdayNames = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+
+const calendarGrid = document.querySelector("#calendar-grid");
+const giftDialog = document.querySelector("#gift-dialog");
+const giftDay = document.querySelector("#gift-day");
+const giftMessage = document.querySelector("#gift-message");
+const giftPhoto = document.querySelector("#gift-photo");
+const giftPhotoError = document.querySelector("#gift-photo-error");
+const giftAudio = document.querySelector("#gift-audio");
+const giftAudioError = document.querySelector("#gift-audio-error");
+const closeDialogButton = document.querySelector("#close-dialog");
+const progressCount = document.querySelector("#progress-count");
+const progressBar = document.querySelector(".progress__track");
+const progressFill = document.querySelector("#progress-fill");
+const openedDaysCookie = "advent-calendar-opened-days";
+const openedDaysCookieMaxAge = 60 * 60 * 24 * 365;
+
+// Recupera los días descubiertos previamente desde una cookie.
+const openedDays = loadOpenedDays();
+const pendingClickActions = new WeakSet();
+const trailInterval = 180;
+let lastTrailTime = -trailInterval;
+let activeAudioDay = null;
+let activePhotoDay = null;
+
+function getCookieValue(name) {
+  const prefix = `${name}=`;
+  const cookie = document.cookie
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith(prefix));
+
+  return cookie ? cookie.slice(prefix.length) : null;
+}
+
+function clearOpenedDaysCookie() {
+  document.cookie = `${openedDaysCookie}=; Max-Age=0; Path=/; SameSite=Lax`;
+}
+
+function loadOpenedDays() {
+  const cookieValue = getCookieValue(openedDaysCookie);
+  if (!cookieValue) {
+    return new Set();
+  }
+
+  try {
+    const storedDays = JSON.parse(decodeURIComponent(cookieValue));
+    if (!Array.isArray(storedDays)) {
+      throw new TypeError("La cookie de días abiertos no contiene una lista.");
+    }
+
+    const validDays = storedDays.filter(
+      (day) => Number.isInteger(day) && day >= 1 && day <= surprises.length
+    );
+    if (validDays.length !== storedDays.length) {
+      console.warn("Se ignoraron días inválidos guardados en la cookie.");
+    }
+
+    return new Set(validDays);
+  } catch (error) {
+    console.error("No se pudo leer la cookie de días abiertos.", error);
+    clearOpenedDaysCookie();
+    return new Set();
+  }
+}
+
+function saveOpenedDays() {
+  const serializedDays = JSON.stringify([...openedDays]);
+  document.cookie = `${openedDaysCookie}=${encodeURIComponent(serializedDays)}; Max-Age=${openedDaysCookieMaxAge}; Path=/; SameSite=Lax`;
+
+  if (getCookieValue(openedDaysCookie) !== encodeURIComponent(serializedDays)) {
+    console.error("El navegador no permitió guardar el progreso en una cookie.");
+  }
+}
+
+// Actualiza el contador y la barra de progreso del calendario.
+function updateProgress() {
+  const openedCount = openedDays.size;
+  progressCount.textContent = `${openedCount} de ${surprises.length} sorpresas abiertas`;
+  progressFill.style.width = `${(openedCount / surprises.length) * 100}%`;
+  progressBar.setAttribute("aria-valuenow", String(openedCount));
+}
+
+// Calcula el día de la semana usando las fechas de diciembre de 2026.
+function getWeekday(day) {
+  const date = new Date(Date.UTC(calendarYear, decemberMonthIndex, day));
+  return weekdayNames[date.getUTCDay()];
+}
+
+// Muestra el reproductor solo cuando el día tiene un archivo de audio asociado.
+function configureSurpriseAudio(day) {
+  activeAudioDay = null;
+  giftAudio.pause();
+  giftAudio.removeAttribute("src");
+  giftAudio.load();
+  giftAudioError.hidden = true;
+  const audioSource = surpriseAudios[day];
+  giftAudio.hidden = !audioSource;
+
+  if (!audioSource) {
+    return;
+  }
+
+  activeAudioDay = day;
+  giftAudio.src = audioSource;
+  giftAudio.load();
+}
+
+// Muestra la foto solo cuando el día tiene una imagen asociada.
+function configureSurprisePhoto(day) {
+  activePhotoDay = null;
+  giftPhoto.hidden = true;
+  giftPhoto.removeAttribute("src");
+  giftPhoto.alt = "";
+  giftPhotoError.hidden = true;
+
+  const photo = surprisePhotos[day];
+  if (!photo) {
+    return;
+  }
+
+  activePhotoDay = day;
+  giftPhoto.alt = photo.alt;
+  giftPhoto.src = photo.src;
+  giftPhoto.hidden = false;
+}
+
+// Deja libre el lunes 30 de noviembre para alinear el martes 1 de diciembre.
+const previousMonthPlaceholder = document.createElement("div");
+previousMonthPlaceholder.className = "calendar__empty-day";
+previousMonthPlaceholder.setAttribute("role", "img");
+previousMonthPlaceholder.setAttribute("aria-label", "Lunes 30 de noviembre de 2026, sin regalo");
+calendarGrid.append(previousMonthPlaceholder);
+
+// Muestra el mensaje correspondiente y marca la ventana como descubierta.
+function openSurprise(day, button) {
+  const weekday = getWeekday(day);
+  giftDay.textContent = `${weekday}, ${day} de diciembre`;
+  giftMessage.textContent = surprises[day - 1];
+  configureSurprisePhoto(day);
+  configureSurpriseAudio(day);
+  openedDays.add(day);
+  saveOpenedDays();
+  button.classList.add("is-opened");
+  button.setAttribute("aria-label", `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`);
+  updateProgress();
+  giftDialog.showModal();
+}
+
+// Informa si un archivo asociado no puede reproducirse o no existe.
+giftAudio.addEventListener("error", () => {
+  if (activeAudioDay === null) {
+    return;
+  }
+
+  giftAudioError.hidden = false;
+  console.error(`No se pudo cargar el audio de la sorpresa del día ${activeAudioDay}.`, giftAudio.error);
+});
+
+// Informa si la foto asociada no existe o no se puede cargar.
+giftPhoto.addEventListener("error", () => {
+  if (activePhotoDay === null) {
+    return;
+  }
+
+  giftPhoto.hidden = true;
+  giftPhotoError.hidden = false;
+  console.error(`No se pudo cargar la foto de la sorpresa del día ${activePhotoDay}.`);
+});
+
+// Espera un segundo para que se vea el destello antes de ejecutar la acción.
+function runAfterClickSparkle(event, target, action) {
+  event.preventDefault();
+
+  if (pendingClickActions.has(target)) {
+    return;
+  }
+
+  pendingClickActions.add(target);
+  target.setAttribute("aria-busy", "true");
+
+  // Los clics de teclado no generan pointerdown; centra el destello en el control.
+  if (event.detail === 0) {
+    const bounds = target.getBoundingClientRect();
+    createSparkles(bounds.left + bounds.width / 5, bounds.top + bounds.height / 5, 14, "click");
+  }
+
+  window.setTimeout(() => {
+    pendingClickActions.delete(target);
+    target.removeAttribute("aria-busy");
+    action();
+  }, 500);
+}
+
+// Genera los botones del 1 al 24 sin repetir marcado HTML.
+surprises.forEach((_, index) => {
+  const day = index + 1;
+  const weekday = getWeekday(day);
+  const button = document.createElement("button");
+  const numberLabel = document.createElement("span");
+  button.className = "calendar__door";
+  button.type = "button";
+  numberLabel.className = "calendar__door-number";
+  numberLabel.textContent = String(day);
+  button.append(numberLabel);
+  button.setAttribute("aria-label", `Abrir sorpresa del ${weekday} ${day} de diciembre`);
+  if (openedDays.has(day)) {
+    button.classList.add("is-opened");
+    button.setAttribute("aria-label", `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`);
+  }
+  button.addEventListener("click", (event) => {
+    runAfterClickSparkle(event, button, () => openSurprise(day, button));
+  });
+  calendarGrid.append(button);
+});
+
+// Muestra el progreso restaurado desde la cookie al cargar el calendario.
+updateProgress();
+
+// Gira treinta grados el cursor estrella mientras el mouse está sobre una tarjeta.
+calendarGrid.addEventListener("pointerover", (event) => {
+  if (event.pointerType === "mouse" && event.target.closest(".calendar__door")) {
+    document.body.classList.add("is-over-calendar-door");
+  }
+});
+
+calendarGrid.addEventListener("pointerout", (event) => {
+  if (event.pointerType !== "mouse" || !event.target.closest(".calendar__door")) {
+    return;
+  }
+
+  const nextTarget = event.relatedTarget;
+  if (!nextTarget || !nextTarget.closest || !nextTarget.closest(".calendar__door")) {
+    document.body.classList.remove("is-over-calendar-door");
+  }
+});
+
+// Permite cerrar el regalo con el botón o haciendo clic fuera del diálogo.
+closeDialogButton.addEventListener("click", (event) => {
+  runAfterClickSparkle(event, closeDialogButton, () => giftDialog.close());
+});
+
+giftDialog.addEventListener("click", (event) => {
+  if (event.target === giftDialog) {
+    runAfterClickSparkle(event, giftDialog, () => giftDialog.close());
+  }
+});
+
+giftDialog.addEventListener("close", () => giftAudio.pause());
+
+// Crea pequeñas estrellas que se dispersan desde la posición del puntero.
+function createSparkles(x, y, amount, effect) {
+  for (let index = 0; index < amount; index += 1) {
+    const sparkle = document.createElement("span");
+    const angle = Math.random() * Math.PI * 3;
+    const distance = 45 + Math.random() * 65;
+    sparkle.className = `magic-sparkle magic-sparkle--${effect}`;
+    sparkle.textContent = Math.random() > 0.5 ? "✦" : "✧";
+    sparkle.style.fontSize = `${30 + Math.random() * 18}px`;
+    sparkle.style.left = `${x}px`;
+    sparkle.style.top = `${y}px`;
+    sparkle.style.setProperty("--sparkle-x", `${Math.cos(angle) * distance}px`);
+    sparkle.style.setProperty("--sparkle-y", `${Math.sin(angle) * distance}px`);
+    document.body.append(sparkle);
+    sparkle.addEventListener("animationend", () => sparkle.remove(), { once: true });
+  }
+}
+
+// En los movimientos del mouse, genera una estela pausada de destellos.
+window.addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse") {
+    return;
+  }
+
+  const now = performance.now();
+  if (now - lastTrailTime > trailInterval) {
+    createSparkles(event.clientX, event.clientY, 3, "trail");
+    lastTrailTime = now;
+  }
+});
+
+// Comienza el destello al presionar, tanto con mouse como al tocar la pantalla.
+window.addEventListener("pointerdown", (event) => {
+  if (!event.isPrimary) {
+    return;
+  }
+
+  createSparkles(event.clientX, event.clientY, 14, "click");
+});

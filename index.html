@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#123c32">
+  <meta name="description" content="Un calendario de Adviento lleno de pequeñas sorpresas navideñas.">
+  <title>Hola mi amor 😘</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="snow snow--one" aria-hidden="true"></div>
+  <div class="snow snow--two" aria-hidden="true"></div>
+
+  <main class="page">
+    <header class="intro">
+      <p class="eyebrow">Para mi amor Deydree</p>
+      <h1>Un calendario<br><span>por diciembre 😘</span></h1>
+      <p class="intro__copy">Abre una ventanita cada día para descubrir detallitos y recuerdos para ti mi werita.</p>
+      <div class="progress" aria-live="polite">
+        <span id="progress-count">0 de 24 sorpresas abiertas</span>
+        <div class="progress__track" role="progressbar" aria-label="Sorpresas descubiertas" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0">
+          <span class="progress__fill" id="progress-fill"></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="calendar" aria-label="Calendario de Adviento">
+      <div class="calendar__heading">
+        <span aria-hidden="true">✦</span>
+        <img src="https://flagcdn.com/32x24/cl.png" alt="Chile" width="32" height="24">
+        <h2>  Sebastián y Deydree  </h2>
+        <img src="https://flagcdn.com/32x24/mx.png" alt="México" width="32" height="24">
+        <span aria-hidden="true">✦</span>
+      </div>
+      <!-- La fila de encabezados ordena las fechas de lunes a domingo. -->
+      <div class="calendar__weekdays" aria-hidden="true">
+        <span>Lun</span>
+        <span>Mar</span>
+        <span>Mié</span>
+        <span>Jue</span>
+        <span>Vie</span>
+        <span>Sáb</span>
+        <span>Dom</span>
+      </div>
+      <!-- JavaScript agrega una casilla vacía y las 24 ventanas del calendario. -->
+      <div class="calendar__grid" id="calendar-grid"></div>
+      <p class="calendar__note">Elige una ventana y descubre 😘</p>
+    </section>
+
+    <footer class="footer">
+      <span aria-hidden="true">💚</span>
+      Hecho por tu Chileno Informático
+      <span aria-hidden="true">💜</span>
+    </footer>
+  </main>
+
+  <!-- Diálogo accesible que muestra el regalo del día seleccionado. -->
+  <dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-title">
+    <button class="gift-dialog__close" id="close-dialog" type="button" aria-label="Cerrar sorpresa">×</button>
+    <span class="gift-dialog__icon" aria-hidden="true">🎁</span>
+    <p class="gift-dialog__day" id="gift-day"></p>
+    <h2 id="gift-title">Para mi polola 👀</h2>
+    <p class="gift-dialog__message" id="gift-message"></p>
+    <img class="gift-dialog__photo" id="gift-photo" alt="" hidden>
+    <p class="gift-dialog__photo-error" id="gift-photo-error" role="status" hidden>No se pudo cargar la foto. Revisa que el archivo y la ruta sean correctos.</p>
+    <audio class="gift-dialog__audio" id="gift-audio" controls preload="metadata" aria-label="Audio de la sorpresa" hidden></audio>
+    <p class="gift-dialog__audio-error" id="gift-audio-error" role="status" hidden>No se pudo cargar el audio. Revisa que el archivo y la ruta sean correctos.</p>
+    <p class="gift-dialog__signature">💚 Con mucho amor 💜</p>
+  </dialog>
+</body>
+</html>
+
+
+  <!-- subir a un host (github Pages) -->
+  <!-- Bloquer para que solo pueda abrir los regalos del dia presente hacia atras -->
+  <!-- Rellenar el calendario -->
