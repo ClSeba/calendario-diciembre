@@ -31,9 +31,9 @@ const surprises = [
 // Agrega aquí audios opcionales; las rutas son relativas a index.html.
 const surpriseAudios = {
   1: "audios/1 de diciembre .mp3",
-  6: "audios/rawr.mp3",
-  24: "audios/24 de diciembre .mp3",
-  25: "audios/25 de diciembre .mp3",
+  6: "audios/6 de diciembre .mp3",
+  24: "audios/24 diciembre .mp3",
+  25: "audios/25 diciembre .mp3",
   26: "audios/26 de diciembre .mp3",
 };
 
@@ -79,6 +79,7 @@ const giftPhoto = document.querySelector("#gift-photo");
 const giftPhotoError = document.querySelector("#gift-photo-error");
 const giftAudio = document.querySelector("#gift-audio");
 const giftAudioError = document.querySelector("#gift-audio-error");
+const lockedAudio = document.querySelector("#locked-audio");
 const closeDialogButton = document.querySelector("#close-dialog");
 const progressCount = document.querySelector("#progress-count");
 const progressBar = document.querySelector(".progress__track");
@@ -95,6 +96,7 @@ let lastTrailTime = -trailInterval;
 let activeAudioDay = null;
 let activePhotoDay = null;
 let tomorrowHintTimeout = null;
+let lockedFeedbackActive = false;
 
 function getCookieValue(name) {
   const prefix = `${name}=`;
@@ -161,6 +163,17 @@ function getWeekday(day) {
   return weekdayNames[date.getUTCDay()];
 }
 
+function isSurpriseAvailable(day) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const surpriseDate = new Date(calendarYear, decemberMonthIndex, day);
+  return surpriseDate <= today;
+}
+
+function canOpenSurprise(day) {
+  return openedDays.has(day) || isSurpriseAvailable(day);
+}
+
 // Marca la fecha de mañana según el reloj local y refresca el aviso al cambiar el día.
 function updateTomorrowHints() {
   const now = new Date();
@@ -172,6 +185,7 @@ function updateTomorrowHints() {
       && date.getFullYear() === tomorrow.getFullYear()
       && date.getMonth() === tomorrow.getMonth()
       && date.getDate() === tomorrow.getDate();
+    const isLocked = !canOpenSurprise(day);
     const weekday = getWeekday(day);
     const hint = button.querySelector(".calendar__door-hint");
 
@@ -183,7 +197,9 @@ function updateTomorrowHints() {
         ? `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`
         : isTomorrow
           ? `Sorpresa del ${weekday} ${day} de diciembre, Abreme mañana 👀`
-          : `Abrir sorpresa del ${weekday} ${day} de diciembre`
+          : isLocked
+            ? `Sorpresa del ${weekday} ${day} de diciembre, bloqueada hasta el ${day} de diciembre`
+            : `Abrir sorpresa del ${weekday} ${day} de diciembre`
     );
   });
 
@@ -242,6 +258,11 @@ calendarGrid.append(previousMonthPlaceholder);
 
 // Muestra el mensaje correspondiente y marca la ventana como descubierta.
 function openSurprise(day, button) {
+  if (!canOpenSurprise(day)) {
+    showLockedFeedback(button);
+    return;
+  }
+
   const weekday = getWeekday(day);
   giftDay.textContent = `${weekday}, ${day} de diciembre`;
   giftMessage.textContent = surprises[day - 1];
@@ -276,6 +297,41 @@ giftPhoto.addEventListener("error", () => {
   console.error(`No se pudo cargar la foto de la sorpresa del día ${activePhotoDay}.`);
 });
 
+lockedAudio.addEventListener("error", () => {
+  console.error("No se pudo cargar el audio de las sorpresas bloqueadas.", lockedAudio.error);
+});
+
+function showLockedFeedback(button) {
+  if (lockedFeedbackActive) {
+    return;
+  }
+
+  lockedFeedbackActive = true;
+  const lockedCross = document.createElement("span");
+  lockedCross.className = "calendar__locked-feedback";
+  lockedCross.textContent = "×";
+  lockedCross.setAttribute("aria-hidden", "true");
+  button.append(lockedCross);
+  button.setAttribute("aria-busy", "true");
+
+  lockedAudio.currentTime = 0;
+  const playback = lockedAudio.play();
+  if (playback) {
+    playback.catch((error) => {
+      console.error("No se pudo reproducir el audio de las sorpresas bloqueadas.", error);
+    });
+  }
+
+  window.setTimeout(() => {
+    lockedCross.remove();
+    button.removeAttribute("aria-busy");
+    lockedAudio.pause();
+    lockedAudio.currentTime = 0;
+    lockedFeedbackActive = false;
+    updateTomorrowHints();
+  }, 5000);
+}
+
 // Espera un segundo para que se vea el destello antes de ejecutar la acción.
 function runAfterClickSparkle(event, target, action) {
   event.preventDefault();
@@ -296,6 +352,10 @@ function runAfterClickSparkle(event, target, action) {
   window.setTimeout(() => {
     pendingClickActions.delete(target);
     target.removeAttribute("aria-busy");
+    if (lockedFeedbackActive) {
+      return;
+    }
+
     action();
   }, 500);
 }
@@ -323,6 +383,17 @@ surprises.forEach((_, index) => {
     button.setAttribute("aria-label", `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`);
   }
   button.addEventListener("click", (event) => {
+    if (lockedFeedbackActive) {
+      event.preventDefault();
+      return;
+    }
+
+    if (!canOpenSurprise(day)) {
+      event.preventDefault();
+      showLockedFeedback(button);
+      return;
+    }
+
     runAfterClickSparkle(event, button, () => openSurprise(day, button));
   });
   calendarGrid.append(button);

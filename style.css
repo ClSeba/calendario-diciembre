@@ -216,6 +216,24 @@ h1 span {
   display: none;
 }
 
+.calendar__locked-feedback {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  color: #ff2638;
+  background: rgba(25, 0, 0, 0.38);
+  font-family: Arial, sans-serif;
+  font-size: clamp(3rem, 11vw, 5rem);
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 14px rgba(255, 0, 24, 0.9);
+  inset: 0;
+  animation: locked-cross 5000ms ease-out forwards;
+}
+
 .calendar__door:nth-child(3n) {
   background: #d29b4a;
   box-shadow: 0 4px 0 #98703a, 0 7px 12px rgba(0, 0, 0, 0.2);
@@ -453,6 +471,22 @@ h1 span {
   }
 }
 
+@keyframes locked-cross {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  10%,
+  45% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}
+
 @media (max-width: 480px) {
   .page {
     padding-top: 40px;
@@ -472,5 +506,10 @@ h1 span {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .calendar__locked-feedback {
+    opacity: 1;
+    animation: none;
   }
 }
