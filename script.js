@@ -1,16 +1,16 @@
 // Personaliza estos mensajes para convertir el calendario en un regalo único.
 const surprises = [
-  "Vale por un abrazo de oso, disponible para canjear cuando quieras.",
-  "Hoy toca reencontrarnos con los tios.",
-  "Un chocolate caliente para compartir esta tarde.",
-  "Vale por un paseo para ver las luces de Navidad.",
-  "Hoy te toca elegir tu canción favorita y la escuchamos juntos.",
-  "Un desayuno especial preparado con mucho cariño.",
+  "Vale por un besito, para canjear cuando quieras 🥰.",
+  "Hoy toca reencontrarnos con los tios 😮.",
+  "Recuerdo que estabas muy burneada ese día y se que tambien lo estas ahora, pero tu puedes hacerlo, tienes mucha fuerza mi amor ❤️.",
+  "Ya queda menos para estarte cuidando como quiero hacerlo 🥰 (Vale por un besito en la frente).",
+  "Que ganas de cocinar juntos denuevo no? Pero ahora mismo solo quiero cocinarte (Vale por cocinarte un platillo rico).",
+  "Adoro tus caras y me enamora tu nariz 😜.",
   "Vale por una tarde sin tareas: hoy descansamos.",
   "Elige un postre y lo preparamos juntos.",
   "Hoy tienes un cumplido extra: haces que todo sea más bonito.",
   "Vale por una partida de tu juego favorito.",
-  "Una playlist navideña hecha especialmente para ti.",
+  "La distancia solo me hace añorar más tu abrazo ❤️.",
   "Hoy toca una llamada o charla larga, sin mirar el reloj.",
   "Vale por un masaje de cinco minutos. ¡A disfrutar!",
   "Una foto juntos para guardar este recuerdo.",
@@ -23,22 +23,48 @@ const surprises = [
   "Hoy tienes permiso para pedir un deseo navideño.",
   "Un detalle dulce para alegrarte el día.",
   "Vale por un abrazo largo y todos los que quieras después.",
-  "¡Feliz Navidad! Tu regalo final te espera con un beso y mucho amor.",
-  "Vale por una tarde de abrazos, risas y una película juntos.",
-  "Una sorpresa extra para cerrar diciembre: un deseo que elegimos y cumplimos juntos."
+  "¡Ya casi es Navidad! ¿Te acuerdas de la primera vez que nos despedimos? Tu regalito te espera, como mi corazón ya espera verte💜.",
+  "¡Feliz Navidad! El mayor regalo es tenerte a mi lado y saber que ya solo faltan 12 días para ver denuevo tu carita hermosa. Mitz temoa no Yolotl",
+  "Finalmente llegamos al final de este maravilloso viaje juntos y ya es 26😮. Felices 8 meses mi corazón y muchas gracias por aparecer en mi vida, nunca imagine que el amor podria llegar a ser tan lindo."
 ];
 
 // Agrega aquí audios opcionales; las rutas son relativas a index.html.
 const surpriseAudios = {
-  // Ejemplo: 1: "audios/dia-01.mp3",
-  1: "audios/1 de diciembre .mp3"
+  1: "audios/1 de diciembre .mp3",
+  6: "audios/rawr.mp3",
+  24: "audios/24 de diciembre .mp3",
+  25: "audios/25 de diciembre .mp3",
+  26: "audios/26 de diciembre .mp3",
 };
 
 // Agrega aquí fotos opcionales; incluye un texto alternativo para cada imagen.
 const surprisePhotos = {
-  // Ejemplo: 1: { src: "fotos/dia-01.jpg", alt: "Un recuerdo especial juntos" },
   1: { src: "fotos/1 diciembre.jpg", alt: "Foto de fotos nuestra" },
-  2: { src: "fotos/2 diciembre.jpg", alt: "Foto con caballeros" }
+  2: { src: "fotos/2 diciembre.jpg", alt: "Foto con caballeros" },
+  3: { src: "fotos/3 diciembre.jpg", alt: "Foto fin semestre" },
+  4: { src: "fotos/4 diciembre.jpg", alt: "Foto fin semestre zzz" },
+  5: { src: "fotos/5 diciembre.jpg", alt: "Foto sopita" },
+  6: { src: "fotos/6 diciembre.jpg", alt: "Foto nariz" },
+  7: { src: "fotos/7 diciembre.jpg", alt: "Foto flores" },
+  8: { src: "fotos/8 diciembre.jpg", alt: "Foto minecraft" },
+  9: { src: "fotos/9 diciembre.jpg", alt: "Foto frio calor" },
+  10: { src: "fotos/10 diciembre.jpg", alt: "Foto chat jazz" },
+  11: { src: "fotos/11 diciembre.jpg", alt: "Foto cama" },
+  12: { src: "fotos/12 diciembre.jpg", alt: "Foto bola de toro" },
+  13: { src: "fotos/13 diciembre.jpg", alt: "Foto franchute" },
+  14: { src: "fotos/14 diciembre.jpg", alt: "Foto booble tea" },
+  15: { src: "fotos/15 diciembre.jpg", alt: "Foto llamada" },
+  16: { src: "fotos/16 diciembre.jpg", alt: "Foto mote" },
+  17: { src: "fotos/17 diciembre.jpg", alt: "Foto uslero" },
+  18: { src: "fotos/18 diciembre.jpg", alt: "Foto evento conearm" },
+  19: { src: "fotos/19 diciembre.jpg", alt: "Foto cerveza" },
+  20: { src: "fotos/20 diciembre.jpg", alt: "Foto santiago" },
+  21: { src: "fotos/21 diciembre.jpg", alt: "Foto chicharron" },
+  22: { src: "fotos/22 diciembre.jpg", alt: "Foto aji" },
+  23: { src: "fotos/23 diciembre.jpg", alt: "Foto baile" },
+  24: { src: "fotos/24 diciembre.jpg", alt: "Foto 1ra depedida" },
+  25: { src: "fotos/25 diciembre.jpg", alt: "Foto picarones" },
+  26: { src: "fotos/26 diciembre.jpg", alt: "Foto ultima despedida" },
 };
 
 const calendarYear = 2026;
