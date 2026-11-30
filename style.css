@@ -193,6 +193,29 @@ h1 span {
   line-height: 1;
 }
 
+.calendar__door.has-tomorrow-hint {
+  padding-bottom: 12px;
+}
+
+.calendar__door.has-tomorrow-hint .calendar__door-number {
+  transform: translateY(-4px);
+}
+
+.calendar__door-hint {
+  position: absolute;
+  right: 1px;
+  bottom: 3px;
+  left: 1px;
+  font-family: Arial, sans-serif;
+  font-size: clamp(0.35rem, 1.4vw, 0.55rem);
+  line-height: 1;
+  text-align: center;
+}
+
+.calendar__door-hint[hidden] {
+  display: none;
+}
+
 .calendar__door:nth-child(3n) {
   background: #d29b4a;
   box-shadow: 0 4px 0 #98703a, 0 7px 12px rgba(0, 0, 0, 0.2);

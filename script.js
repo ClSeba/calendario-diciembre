@@ -23,7 +23,9 @@ const surprises = [
   "Hoy tienes permiso para pedir un deseo navideño.",
   "Un detalle dulce para alegrarte el día.",
   "Vale por un abrazo largo y todos los que quieras después.",
-  "¡Feliz Navidad! Tu regalo final te espera con un beso y mucho amor."
+  "¡Feliz Navidad! Tu regalo final te espera con un beso y mucho amor.",
+  "Vale por una tarde de abrazos, risas y una película juntos.",
+  "Una sorpresa extra para cerrar diciembre: un deseo que elegimos y cumplimos juntos."
 ];
 
 // Agrega aquí audios opcionales; las rutas son relativas a index.html.
@@ -61,10 +63,12 @@ const openedDaysCookieMaxAge = 60 * 60 * 24 * 365;
 // Recupera los días descubiertos previamente desde una cookie.
 const openedDays = loadOpenedDays();
 const pendingClickActions = new WeakSet();
+const doorButtons = new Map();
 const trailInterval = 180;
 let lastTrailTime = -trailInterval;
 let activeAudioDay = null;
 let activePhotoDay = null;
+let tomorrowHintTimeout = null;
 
 function getCookieValue(name) {
   const prefix = `${name}=`;
@@ -122,12 +126,47 @@ function updateProgress() {
   progressCount.textContent = `${openedCount} de ${surprises.length} sorpresas abiertas`;
   progressFill.style.width = `${(openedCount / surprises.length) * 100}%`;
   progressBar.setAttribute("aria-valuenow", String(openedCount));
+  progressBar.setAttribute("aria-valuemax", String(surprises.length));
 }
 
 // Calcula el día de la semana usando las fechas de diciembre de 2026.
 function getWeekday(day) {
   const date = new Date(Date.UTC(calendarYear, decemberMonthIndex, day));
   return weekdayNames[date.getUTCDay()];
+}
+
+// Marca la fecha de mañana según el reloj local y refresca el aviso al cambiar el día.
+function updateTomorrowHints() {
+  const now = new Date();
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+
+  doorButtons.forEach((button, day) => {
+    const date = new Date(calendarYear, decemberMonthIndex, day);
+    const isTomorrow = !openedDays.has(day)
+      && date.getFullYear() === tomorrow.getFullYear()
+      && date.getMonth() === tomorrow.getMonth()
+      && date.getDate() === tomorrow.getDate();
+    const weekday = getWeekday(day);
+    const hint = button.querySelector(".calendar__door-hint");
+
+    hint.hidden = !isTomorrow;
+    button.classList.toggle("has-tomorrow-hint", isTomorrow);
+    button.setAttribute(
+      "aria-label",
+      openedDays.has(day)
+        ? `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`
+        : isTomorrow
+          ? `Sorpresa del ${weekday} ${day} de diciembre, Abreme mañana 👀`
+          : `Abrir sorpresa del ${weekday} ${day} de diciembre`
+    );
+  });
+
+  window.clearTimeout(tomorrowHintTimeout);
+  const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  tomorrowHintTimeout = window.setTimeout(
+    updateTomorrowHints,
+    nextMidnight.getTime() - now.getTime() + 50
+  );
 }
 
 // Muestra el reproductor solo cuando el día tiene un archivo de audio asociado.
@@ -185,7 +224,7 @@ function openSurprise(day, button) {
   openedDays.add(day);
   saveOpenedDays();
   button.classList.add("is-opened");
-  button.setAttribute("aria-label", `Sorpresa del ${weekday} ${day} de diciembre, ya descubierta`);
+  updateTomorrowHints();
   updateProgress();
   giftDialog.showModal();
 }
@@ -235,17 +274,23 @@ function runAfterClickSparkle(event, target, action) {
   }, 500);
 }
 
-// Genera los botones del 1 al 24 sin repetir marcado HTML.
+// Genera las tarjetas del calendario sin repetir marcado HTML.
 surprises.forEach((_, index) => {
   const day = index + 1;
   const weekday = getWeekday(day);
   const button = document.createElement("button");
   const numberLabel = document.createElement("span");
+  const tomorrowHint = document.createElement("span");
   button.className = "calendar__door";
   button.type = "button";
   numberLabel.className = "calendar__door-number";
   numberLabel.textContent = String(day);
-  button.append(numberLabel);
+  tomorrowHint.className = "calendar__door-hint";
+  tomorrowHint.textContent = "Abreme mañana👀";
+  tomorrowHint.setAttribute("aria-hidden", "true");
+  tomorrowHint.hidden = true;
+  button.append(numberLabel, tomorrowHint);
+  doorButtons.set(day, button);
   button.setAttribute("aria-label", `Abrir sorpresa del ${weekday} ${day} de diciembre`);
   if (openedDays.has(day)) {
     button.classList.add("is-opened");
@@ -256,6 +301,8 @@ surprises.forEach((_, index) => {
   });
   calendarGrid.append(button);
 });
+
+updateTomorrowHints();
 
 // Muestra el progreso restaurado desde la cookie al cargar el calendario.
 updateProgress();
