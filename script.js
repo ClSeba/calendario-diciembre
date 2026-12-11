@@ -11,7 +11,7 @@ const surprises = [
   "Hoy simplemente quiero decir que seguramente asi se verán nuestros outfit llegando allá DFSDFDSFDSFDS que calor",
   "Estos días ando nostalgico, asi que te invito a recordar junto a mi como comenzó nuestro Kdrama 💚.",
   "La distancia solo me hace añorar más tu abrazo ❤️ (vale por un dedo en el hombligo 👉).",
-  "Te acuerdas que le tocamos los cocos a un toro? DFSDSFDSAAF 🐂 (Vale a largo plazo par volver a Osorno 🐄).",
+  "Te acuerdas que le tocamos los cocos a un toro? DFSDSFDSAAF 🐂 (Vale a largo plazo par volver a Osorno 🐄). PD: Feliz Tambo por cierto, disfruta mi amor <3",
   "Adoro tu forma de ser, es única y siempre me vuelves loco en todo sentido, nunca me faltan las risas contigo.",
   "Mi alma resuena con tu sonrisa y tus alegrias... realmente me llenan (Vale por un bubble tea 🥰).",
   "Las llamadas son una forma de mantenernos conectados, adoro acompañarte en cada momento, pero tenemos algo pendiente 👀 (Vale por cocinar juntos en llamada).",
